@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labirin Matematika: Petualangan Mencari Buku</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(to right, #4e54c8, #8f94fb);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            min-height: 600px;
+        }
+
+        .maze-container {
+            flex: 1;
+            background: linear-gradient(135deg, #1b5e20, #388e3c);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .maze-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(76, 175, 80, 0.3) 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, rgba(76, 175, 80, 0.3) 2px, transparent 2px);
+            background-size: 30px 30px;
+            z-index: 1;
+        }
+
+        .maze {
+            display: grid;
+            gap: 2px;
+            background-color: rgba(56, 142, 60, 0.7);
+            padding: 3px;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        .cell {
+            width: 35px;
+            height: 35px;
+            background-color: #7cb342;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(45deg, transparent 65%, rgba(105, 159, 56, 0.5) 80%, transparent 90%),
+                linear-gradient(135deg, transparent 65%, rgba(105, 159, 56, 0.5) 80%, transparent 90%);
+            background-size: 10px 10px;
+            z-index: 1;
+        }
+
+        .wall {
+            background: linear-gradient(135deg, #5d4037, #8d6e63);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+            border: 1px solid #4e342e;
+        }
+
+        .wall::before {
+            display: none;
+        }
+
+        .player {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            border-radius: 50%;
+            color: white;
+            position: relative;
+            z-index: 10;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.7);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .player::after {
+            content: "🧑‍🎓";
+            font-size: 20px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .monster {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            border-radius: 50%;
+            position: relative;
+            z-index: 5;
+            animation: monsterMove 3s infinite alternate;
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.7);
+        }
+
+        @keyframes monsterMove {
+            0% { transform: translateX(0) translateY(0); }
+            100% { transform: translateX(2px) translateY(2px); }
+        }
+
+        .monster::after {
+            content: "👹";
+            font-size: 18px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .goal {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            border-radius: 50%;
+            position: relative;
+            animation: glow 2s infinite alternate;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.8);
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px #4caf50, 0 0 10px #4caf50; }
+            100% { box-shadow: 0 0 20px #4caf50, 0 0 30px #4caf50; }
+        }
+
+        .goal::after {
+            content: "📚";
+            font-size: 18px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .info-panel {
+            width: 350px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4e54c8;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #4e54c8;
+            font-size: 1.1rem;
+        }
+
+        .question-area {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option {
+            padding: 12px;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #3a40a0, #6a6fc9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .option:active {
+            transform: translateY(0);
+        }
+
+        .timer {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #FFC107, #F44336);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .battle-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .battle-screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .battle-container {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 5px solid #e74c3c;
+            color: white;
+        }
+
+        .battle-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .health-bar {
+            height: 25px;
+            background-color: #2c3e50;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 2px solid #34495e;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            transition: width 0.5s ease;
+        }
+
+        .monster-health .health-fill {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+
+        .health-text {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #3a40a0, #6a6fc9);
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .game-over.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 5px solid #4e54c8;
+        }
+
+        .game-over-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #4e54c8;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .final-stats {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            text-align: left;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .movement-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .movement-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .movement-btn:hover {
+            background: linear-gradient(135deg, #3a40a0, #6a6fc9);
+            transform: translateY(-2px);
+        }
+
+        .movement-btn:active {
+            transform: translateY(0);
+        }
+
+        .up-btn { grid-column: 2; grid-row: 1; }
+        .left-btn { grid-column: 1; grid-row: 2; }
+        .right-btn { grid-column: 3; grid-row: 2; }
+        .down-btn { grid-column: 2; grid-row: 2; }
+
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+            }
+            
+            .info-panel {
+                width: 100%;
+            }
+            
+            .cell {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Labirin Matematika</h1>
+            <p class="subtitle">Petualangan Mencari Buku</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="maze-container">
+                <div class="maze" id="maze">
+                    <!-- Labirin akan di-generate oleh JavaScript -->
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="stats">
+                    <div class="stat">
+                        <span>Level:</span>
+                        <span class="stat-value" id="level">1</span>
+                    </div>
+                    <div class="stat">
+                        <span>Skor:</span>
+                        <span class="stat-value" id="score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Soal Dijawab:</span>
+                        <span class="stat-value" id="questions-answered">0</span>
+                    </div>
+                    <div class="stat">
+                        <span>Monster Dikalahkan:</span>
+                        <span class="stat-value" id="monsters-defeated">0</span>
+                    </div>
+                </div>
+                
+                <div class="question-area">
+                    <div class="question" id="question">Jawab soal untuk bergerak:</div>
+                    <div class="options" id="options">
+                        <!-- Opsi jawaban akan diisi oleh JavaScript -->
+                    </div>
+                    <div class="timer">
+                        <div class="timer-bar" id="timer-bar"></div>
+                    </div>
+                </div>
+
+                <div class="movement-controls">
+                    <button class="movement-btn up-btn" id="up-btn">↑</button>
+                    <button class="movement-btn left-btn" id="left-btn">←</button>
+                    <button class="movement-btn down-btn" id="down-btn">↓</button>
+                    <button class="movement-btn right-btn" id="right-btn">→</button>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" id="restart-btn">Mulai Ulang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="battle-screen" id="battle-screen">
+        <div class="battle-container">
+            <h2 class="battle-title">Pertempuran Melawan Monster!</h2>
+            <div class="question" id="battle-question">5 + 3 = ?</div>
+            <div class="options" id="battle-options">
+                <!-- Opsi jawaban akan diisi oleh JavaScript -->
+            </div>
+            <div class="health-bar monster-health">
+                <div class="health-fill" id="monster-health-bar" style="width: 100%"></div>
+            </div>
+            <div class="health-text" id="monster-health-text">HP Monster: 250/250</div>
+            <div class="timer">
+                <div class="timer-bar" id="battle-timer-bar"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-over" id="game-over">
+        <div class="game-over-content">
+            <h2 class="game-over-title" id="game-result">Selamat! Anda Menang!</h2>
+            <div class="final-stats" id="final-stats">
+                <p>Level terselesaikan: 5</p>
+                <p>Total skor: 1500</p>
+                <p>Soal dijawab: 42</p>
+                <p>Monster dikalahkan: 8</p>
+            </div>
+            <button class="btn" id="play-again-btn">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // Elemen DOM
+        const mazeEl = document.getElementById('maze');
+        const levelEl = document.getElementById('level');
+        const scoreEl = document.getElementById('score');
+        const questionsAnsweredEl = document.getElementById('questions-answered');
+        const monstersDefeatedEl = document.getElementById('monsters-defeated');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const timerBarEl = document.getElementById('timer-bar');
+        const battleScreenEl = document.getElementById('battle-screen');
+        const battleQuestionEl = document.getElementById('battle-question');
+        const battleOptionsEl = document.getElementById('battle-options');
+        const monsterHealthBarEl = document.getElementById('monster-health-bar');
+        const monsterHealthTextEl = document.getElementById('monster-health-text');
+        const battleTimerBarEl = document.getElementById('battle-timer-bar');
+        const gameOverEl = document.getElementById('game-over');
+        const gameResultEl = document.getElementById('game-result');
+        const finalStatsEl = document.getElementById('final-stats');
+        const restartBtn = document.getElementById('restart-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const upBtn = document.getElementById('up-btn');
+        const downBtn = document.getElementById('down-btn');
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+
+        // Konstanta game
+        const LEVELS = [
+            { size: 9, monsters: 2, monsterHP: 250, time: 20 },   // Level 1
+            { size: 11, monsters: 3, monsterHP: 300, time: 18 },  // Level 2
+            { size: 13, monsters: 4, monsterHP: 350, time: 16 },  // Level 3
+            { size: 15, monsters: 5, monsterHP: 400, time: 14 },  // Level 4
+            { size: 17, monsters: 6, monsterHP: 450, time: 12 }   // Level 5
+        ];
+
+        // Variabel game
+        let currentLevel = 0;
+        let score = 0;
+        let questionsAnswered = 0;
+        let monstersDefeated = 0;
+        let playerPosition = { x: 1, y: 1 };
+        let goalPosition = { x: 0, y: 0 };
+        let monsters = [];
+        let maze = [];
+        let timerInterval;
+        let battleTimerInterval;
+        let currentQuestion = {};
+        let currentBattle = {};
+        let gameActive = true;
+        let movementEnabled = false;
+
+        // Inisialisasi game
+        function initGame() {
+            currentLevel = 0;
+            score = 0;
+            questionsAnswered = 0;
+            monstersDefeated = 0;
+            gameActive = true;
+            
+            updateStats();
+            generateLevel();
+            battleScreenEl.classList.remove('active');
+            gameOverEl.classList.remove('active');
+        }
+
+        // Memperbarui statistik
+        function updateStats() {
+            levelEl.textContent = currentLevel + 1;
+            scoreEl.textContent = score;
+            questionsAnsweredEl.textContent = questionsAnswered;
+            monstersDefeatedEl.textContent = monstersDefeated;
+        }
+
+        // Menghasilkan level
+        function generateLevel() {
+            const levelConfig = LEVELS[currentLevel];
+            const size = levelConfig.size;
+            
+            // Reset labirin
+            maze = [];
+            mazeEl.innerHTML = '';
+            mazeEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            
+            // Buat labirin dengan algoritma sederhana
+            for (let y = 0; y < size; y++) {
+                const row = [];
+                for (let x = 0; x < size; x++) {
+                    // Buat dinding di sekeliling dan pola labirin
+                    const isWall = x === 0 || y === 0 || x === size - 1 || y === size - 1 || 
+                                  (x % 2 === 0 && y % 2 === 0) ||
+                                  (Math.random() < 0.2 && x > 1 && y > 1 && x < size-2 && y < size-2);
+                    row.push(isWall ? 1 : 0);
+                    
+                    // Buat elemen sel
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (isWall) cell.classList.add('wall');
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    mazeEl.appendChild(cell);
+                }
+                maze.push(row);
+            }
+            
+            // Pastikan ada jalur ke tengah
+            createPathToCenter(size);
+            
+            // Tempatkan pemain di pojok kiri atas
+            playerPosition = { x: 1, y: 1 };
+            updatePlayerPosition();
+            
+            // Tempatkan tujuan di tengah labirin
+            goalPosition = { 
+                x: Math.floor(size / 2), 
+                y: Math.floor(size / 2) 
+            };
+            maze[goalPosition.y][goalPosition.x] = 0;
+            const goalCell = getCell(goalPosition.x, goalPosition.y);
+            goalCell.classList.add('goal');
+            
+            // Tempatkan monster
+            monsters = [];
+            for (let i = 0; i < levelConfig.monsters; i++) {
+                let monsterPos;
+                do {
+                    monsterPos = {
+                        x: Math.floor(Math.random() * (size - 2)) + 1,
+                        y: Math.floor(Math.random() * (size - 2)) + 1
+                    };
+                } while (
+                    (monsterPos.x === playerPosition.x && monsterPos.y === playerPosition.y) ||
+                    (monsterPos.x === goalPosition.x && monsterPos.y === goalPosition.y) ||
+                    maze[monsterPos.y][monsterPos.x] === 1
+                );
+                
+                monsters.push({
+                    position: monsterPos,
+                    hp: levelConfig.monsterHP,
+                    maxHP: levelConfig.monsterHP
+                });
+                
+                const monsterCell = getCell(monsterPos.x, monsterPos.y);
+                monsterCell.classList.add('monster');
+            }
+            
+            // Mulai dengan pertanyaan pertama
+            generateMovementQuestion();
+        }
+
+        // Membuat jalur ke tengah labirin
+        function createPathToCenter(size) {
+            const centerX = Math.floor(size / 2);
+            const centerY = Math.floor(size / 2);
+            
+            // Buat jalur horizontal dari kiri ke tengah
+            for (let x = 1; x <= centerX; x++) {
+                maze[1][x] = 0;
+            }
+            
+            // Buat jalur vertikal dari atas ke tengah
+            for (let y = 1; y <= centerY; y++) {
+                maze[y][centerX] = 0;
+            }
+            
+            // Tambahkan beberapa jalur alternatif
+            for (let i = 0; i < 5; i++) {
+                const randX = Math.floor(Math.random() * (size - 2)) + 1;
+                const randY = Math.floor(Math.random() * (size - 2)) + 1;
+                if (maze[randY][randX] === 1) {
+                    maze[randY][randX] = 0;
+                }
+            }
+        }
+
+        // Mendapatkan elemen sel berdasarkan koordinat
+        function getCell(x, y) {
+            return document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+        }
+
+        // Memperbarui posisi pemain
+        function updatePlayerPosition() {
+            // Hapus kelas player dari semua sel
+            document.querySelectorAll('.cell.player').forEach(cell => {
+                cell.classList.remove('player');
+            });
+            
+            // Tambahkan kelas player ke posisi saat ini
+            const playerCell = getCell(playerPosition.x, playerPosition.y);
+            playerCell.classList.add('player');
+        }
+
+        // Menghasilkan pertanyaan untuk bergerak
+        function generateMovementQuestion() {
+            if (!gameActive) return;
+            
+            // Tentukan waktu berdasarkan level
+            const time = LEVELS[currentLevel].time;
+            
+            // Hasilkan soal matematika
+            const operation = Math.random() > 0.5 ? '+' : '-';
+            let num1, num2, answer;
+            
+            if (operation === '+') {
+                num1 = Math.floor(Math.random() * 50) + 1;
+                num2 = Math.floor(Math.random() * 50) + 1;
+                answer = num1 + num2;
+            } else {
+                num1 = Math.floor(Math.random() * 50) + 20;
+                num2 = Math.floor(Math.random() * num1) + 1;
+                answer = num1 - num2;
+            }
+            
+            currentQuestion = {
+                num1,
+                num2,
+                operation,
+                answer,
+                time
+            };
+            
+            // Tampilkan pertanyaan
+            questionEl.textContent = `${num1} ${operation} ${num2} = ?`;
+            
+            // Hasilkan opsi jawaban
+            generateOptions(optionsEl, answer, 50);
+            
+            // Nonaktifkan tombol gerak
+            movementEnabled = false;
+            updateMovementButtons();
+            
+            // Mulai timer
+            startTimer(time, timerBarEl, handleTimeUp);
+        }
+
+        // Menghasilkan opsi jawaban
+        function generateOptions(container, correctAnswer, range) {
+            container.innerHTML = '';
+            
+            // Buat array untuk opsi
+            const options = [correctAnswer];
+            
+            // Tambahkan opsi salah
+            while (options.length < 4) {
+                const wrongAnswer = correctAnswer + Math.floor(Math.random() * (range * 2 + 1)) - range;
+                if (!options.includes(wrongAnswer) && wrongAnswer > 0) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            // Acak urutan opsi
+            shuffleArray(options);
+            
+            // Buat tombol untuk setiap opsi
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(option));
+                container.appendChild(button);
+            });
+        }
+
+        // Mengacak array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Memulai timer
+        function startTimer(time, timerBar, callback) {
+            clearInterval(timerInterval);
+            
+            let timeLeft = time;
+            timerBar.style.width = '100%';
+            timerBar.style.transition = `width ${time}s linear`;
+            timerBar.style.width = '0%';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    callback();
+                }
+            }, 1000);
+        }
+
+        // Handler waktu habis
+        function handleTimeUp() {
+            if (!gameActive) return;
+            
+            questionEl.textContent = "Waktu habis! Coba lagi.";
+            setTimeout(() => {
+                generateMovementQuestion();
+            }, 1500);
+        }
+
+        // Memeriksa jawaban
+        function checkAnswer(selectedAnswer) {
+            if (!gameActive) return;
+            
+            clearInterval(timerInterval);
+            questionsAnswered++;
+            
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+            
+            if (isCorrect) {
+                score += 10 + (currentLevel * 5);
+                questionEl.textContent = "Jawaban benar! Pilih arah untuk bergerak.";
+                
+                // Aktifkan tombol gerak
+                movementEnabled = true;
+                updateMovementButtons();
+            } else {
+                questionEl.textContent = `Jawaban salah! Jawaban benar: ${currentQuestion.answer}`;
+                setTimeout(() => {
+                    generateMovementQuestion();
+                }, 1500);
+            }
+            
+            updateStats();
+        }
+
+        // Memperbarui status tombol gerak
+        function updateMovementButtons() {
+            const buttons = [upBtn, downBtn, leftBtn, rightBtn];
+            buttons.forEach(btn => {
+                btn.disabled = !movementEnabled;
+                btn.style.opacity = movementEnabled ? '1' : '0.5';
+            });
+        }
+
+        // Memindahkan pemain
+        function movePlayer(direction) {
+            if (!movementEnabled || !gameActive) return;
+            
+            let newX = playerPosition.x;
+            let newY = playerPosition.y;
+            
+            switch (direction) {
+                case 'up': newY--; break;
+                case 'right': newX++; break;
+                case 'down': newY++; break;
+                case 'left': newX--; break;
+            }
+            
+            // Periksa apakah langkah valid
+            if (maze[newY][newX] === 1) {
+                questionEl.textContent = "Ada dinding! Pilih arah lain.";
+                return;
+            }
+            
+            // Periksa apakah bertemu monster
+            const monsterIndex = monsters.findIndex(m => 
+                m.position.x === newX && m.position.y === newY);
+            
+            if (monsterIndex !== -1) {
+                // Mulai pertempuran
+                startBattle(monsterIndex);
+                return;
+            }
+            
+            // Periksa apakah mencapai tujuan
+            if (newX === goalPosition.x && newY === goalPosition.y) {
+                completeLevel();
+                return;
+            }
+            
+            // Pindahkan pemain
+            playerPosition.x = newX;
+            playerPosition.y = newY;
+            updatePlayerPosition();
+            
+            // Nonaktifkan tombol gerak
+            movementEnabled = false;
+            updateMovementButtons();
+            
+            // Gerakkan monster secara acak
+            moveMonsters();
+            
+            // Buat pertanyaan baru
+            setTimeout(() => {
+                generateMovementQuestion();
+            }, 500);
+        }
+
+        // Memindahkan monster
+        function moveMonsters() {
+            monsters.forEach(monster => {
+                const directions = [
+                    { dx: 0, dy: -1 }, // atas
+                    { dx: 1, dy: 0 },  // kanan
+                    { dx: 0, dy: 1 },  // bawah
+                    { dx: -1, dy: 0 }  // kiri
+                ];
+                
+                // Acak urutan arah
+                shuffleArray(directions);
+                
+                // Coba setiap arah sampai menemukan yang valid
+                for (const dir of directions) {
+                    const newX = monster.position.x + dir.dx;
+                    const newY = monster.position.y + dir.dy;
+                    
+                    if (maze[newY][newX] === 0 && 
+                        !(newX === playerPosition.x && newY === playerPosition.y) &&
+                        !(newX === goalPosition.x && newY === goalPosition.y) &&
+                        !monsters.some(m => m !== monster && m.position.x === newX && m.position.y === newY)) {
+                        
+                        // Hapus monster dari posisi lama
+                        const oldCell = getCell(monster.position.x, monster.position.y);
+                        oldCell.classList.remove('monster');
+                        
+                        // Pindahkan monster
+                        monster.position.x = newX;
+                        monster.position.y = newY;
+                        
+                        // Tambahkan monster ke posisi baru
+                        const newCell = getCell(newX, newY);
+                        newCell.classList.add('monster');
+                        
+                        break;
+                    }
+                }
+            });
+        }
+
+        // Memulai pertempuran
+        function startBattle(monsterIndex) {
+            gameActive = false;
+            movementEnabled = false;
+            updateMovementButtons();
+            
+            currentBattle = {
+                monster: monsters[monsterIndex],
+                monsterIndex: monsterIndex
+            };
+            
+            // Tampilkan layar pertempuran
+            battleScreenEl.classList.add('active');
+            
+            // Perbarui health bar monster
+            updateMonsterHealthBar();
+            
+            // Mulai pertanyaan pertempuran
+            generateBattleQuestion();
+        }
+
+        // Menghasilkan pertanyaan pertempuran
+        function generateBattleQuestion() {
+            // Hasilkan soal penjumlahan sederhana
+            const num1 = Math.floor(Math.random() * 20) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const answer = num1 + num2;
+            
+            currentQuestion = {
+                num1,
+                num2,
+                operation: '+',
+                answer,
+                time: 5
+            };
+            
+            // Tampilkan pertanyaan
+            battleQuestionEl.textContent = `${num1} + ${num2} = ?`;
+            
+            // Hasilkan opsi jawaban
+            generateOptions(battleOptionsEl, answer, 10);
+            
+            // Mulai timer
+            startTimer(5, battleTimerBarEl, handleBattleTimeUp);
+        }
+
+        // Memperbarui health bar monster
+        function updateMonsterHealthBar() {
+            const monster = currentBattle.monster;
+            const percentage = (monster.hp / monster.maxHP) * 100;
+            monsterHealthBarEl.style.width = `${percentage}%`;
+            monsterHealthTextEl.textContent = `HP Monster: ${monster.hp}/${monster.maxHP}`;
+        }
+
+        // Handler waktu habis pertempuran
+        function handleBattleTimeUp() {
+            battleQuestionEl.textContent = "Waktu habis! Monster menyerang balik.";
+            setTimeout(() => {
+                generateBattleQuestion();
+            }, 1500);
+        }
+
+        // Memeriksa jawaban pertempuran
+        function checkBattleAnswer(selectedAnswer) {
+            clearInterval(battleTimerInterval);
+            
+            const isCorrect = selectedAnswer === currentQuestion.answer;
+            
+            if (isCorrect) {
+                // Beri damage pada monster
+                currentBattle.monster.hp -= 100;
+                updateMonsterHealthBar();
+                
+                // Periksa apakah monster dikalahkan
+                if (currentBattle.monster.hp <= 0) {
+                    monstersDefeated++;
+                    score += 50 + (currentLevel * 10);
+                    
+                    // Hapus monster dari labirin
+                    const monsterCell = getCell(
+                        currentBattle.monster.position.x, 
+                        currentBattle.monster.position.y
+                    );
+                    monsterCell.classList.remove('monster');
+                    
+                    // Hapus monster dari array
+                    monsters.splice(currentBattle.monsterIndex, 1);
+                    
+                    // Kembali ke game
+                    battleScreenEl.classList.remove('active');
+                    gameActive = true;
+                    updateStats();
+                    
+                    // Lanjutkan dengan pertanyaan berikutnya
+                    setTimeout(() => {
+                        generateMovementQuestion();
+                    }, 1000);
+                } else {
+                    // Monster masih hidup, lanjutkan pertempuran
+                    battleQuestionEl.textContent = "Serangan berhasil! Lanjutkan serangan.";
+                    setTimeout(() => {
+                        generateBattleQuestion();
+                    }, 1000);
+                }
+            } else {
+                battleQuestionEl.textContent = `Serangan meleset! Jawaban benar: ${currentQuestion.answer}`;
+                setTimeout(() => {
+                    generateBattleQuestion();
+                }, 1500);
+            }
+        }
+
+        // Menyelesaikan level
+        function completeLevel() {
+            score += 100 + (currentLevel * 20);
+            currentLevel++;
+            
+            if (currentLevel >= LEVELS.length) {
+                // Game selesai
+                endGame(true);
+            } else {
+                // Lanjut ke level berikutnya
+                updateStats();
+                generateLevel();
+                questionEl.textContent = "Level berhasil diselesaikan! Lanjut ke level berikutnya.";
+                
+                setTimeout(() => {
+                    generateMovementQuestion();
+                }, 2000);
+            }
+        }
+
+        // Mengakhiri game
+        function endGame(victory) {
+            gameActive = false;
+            movementEnabled = false;
+            updateMovementButtons();
+            clearInterval(timerInterval);
+            clearInterval(battleTimerInterval);
+            
+            gameResultEl.textContent = victory ? "Selamat! Anda Menang!" : "Game Over!";
+            
+            finalStatsEl.innerHTML = `
+                <p>Level terselesaikan: ${currentLevel}</p>
+                <p>Total skor: ${score}</p>
+                <p>Soal dijawab: ${questionsAnswered}</p>
+                <p>Monster dikalahkan: ${monstersDefeated}</p>
+            `;
+            
+            gameOverEl.classList.add('active');
+        }
+
+        // Event listener untuk tombol gerak
+        upBtn.addEventListener('click', () => movePlayer('up'));
+        downBtn.addEventListener('click', () => movePlayer('down'));
+        leftBtn.addEventListener('click', () => movePlayer('left'));
+        rightBtn.addEventListener('click', () => movePlayer('right'));
+
+        // Event listener untuk tombol
+        restartBtn.addEventListener('click', initGame);
+        playAgainBtn.addEventListener('click', initGame);
+
+        // Modifikasi fungsi checkAnswer untuk pertempuran
+        const originalCheckAnswer = checkAnswer;
+        checkAnswer = function(selectedAnswer) {
+            if (battleScreenEl.classList.contains('active')) {
+                checkBattleAnswer(selectedAnswer);
+            } else {
+                originalCheckAnswer(selectedAnswer);
+            }
+        };
+
+        // Mulai game
+        initGame();
+    </script>
+</body>
+</html>
